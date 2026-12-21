@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { baseUrl } from '../constants';
 import { formatNewsDate } from '../utils/dateFormat';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import NewsCard from '../components/NewsCard';
 import AdBanner from '../components/AdBanner';
 import styles from '../styles/Home.module.css';
@@ -70,6 +71,8 @@ export default function Home() {
   const [latestNews, setLatestNews] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isSliderPaused, setIsSliderPaused] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,7 +85,7 @@ export default function Home() {
         }
 
         // Fetch featured news
-        const featuredRes = await fetch(`${baseUrl}/api/news?is_featured=1&limit=3`);
+        const featuredRes = await fetch(`${baseUrl}/api/news?is_featured=1&limit=6`);
         if (featuredRes.ok) {
           const featuredData = await featuredRes.json();
           setFeaturedNews(featuredData);
@@ -112,11 +115,35 @@ export default function Home() {
     fetchData();
   }, [toast, t]);
 
+  // Auto-play featured stories slider every 3.2 seconds unless paused on hover
+  useEffect(() => {
+    if (featuredNews.length <= 1 || isSliderPaused) {
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % featuredNews.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [featuredNews.length, isSliderPaused]);
+
   // Format short date helper
   const formatShortDate = (dateStr) => formatNewsDate(dateStr, lang, 'short');
 
-  const bigFeatured = featuredNews[0];
+  const currentFeaturedIndex = featuredNews.length > 0 ? activeSlide % featuredNews.length : 0;
+  const currentFeatured = featuredNews[currentFeaturedIndex];
   const secondaryFeatured = featuredNews.slice(1, 3);
+
+  const handlePrevSlide = (e) => {
+    e.stopPropagation();
+    if (featuredNews.length <= 1) return;
+    setActiveSlide((prev) => (prev - 1 + featuredNews.length) % featuredNews.length);
+  };
+
+  const handleNextSlide = (e) => {
+    e.stopPropagation();
+    if (featuredNews.length <= 1) return;
+    setActiveSlide((prev) => (prev + 1) % featuredNews.length);
+  };
   const totalBreakingChars = breakingNews.reduce(
     (sum, art) => sum + (t(art.title_en, art.title_ne) || '').length,
     0
@@ -171,7 +198,7 @@ export default function Home() {
         <div className={styles.featuredArea}>
           <h2 className={styles.featuredSectionTitle}>{t('Featured Stories', 'मुख्य समाचार')}</h2>
 
-          {!bigFeatured && (
+          {!currentFeatured && (
             <div style={{
               padding: '3rem 2rem',
               textAlign: 'center',
@@ -185,27 +212,76 @@ export default function Home() {
             </div>
           )}
           
-          {bigFeatured && (
-            <div className={styles.featuredBigCard} onClick={() => navigate(`/news/${bigFeatured.id}`)}>
-              <img 
-                src={bigFeatured.featured_image ? (bigFeatured.featured_image.startsWith('http') ? bigFeatured.featured_image : `${baseUrl}/${bigFeatured.featured_image.replace(/^\//, '')}`) : 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80'} 
-                alt={t(bigFeatured.title_en, bigFeatured.title_ne)} 
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
-                }}
-              />
-              <div className={styles.featuredOverlay}>
-                {bigFeatured.category_name_en && (
+          {currentFeatured && (
+            <div
+              className={styles.featuredBigCard}
+              onClick={() => navigate(`/news/${currentFeatured.id}`)}
+              onMouseEnter={() => setIsSliderPaused(true)}
+              onMouseLeave={() => setIsSliderPaused(false)}
+            >
+              {featuredNews.map((art, idx) => {
+                const isActive = idx === currentFeaturedIndex;
+                const imgSrc = art.featured_image
+                  ? (art.featured_image.startsWith('http') ? art.featured_image : `${baseUrl}/${art.featured_image.replace(/^\//, '')}`)
+                  : 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
+                return (
+                  <img
+                    key={art.id}
+                    src={imgSrc}
+                    alt={t(art.title_en, art.title_ne)}
+                    className={`${styles.featuredSlideImg} ${isActive ? styles.featuredSlideImgActive : ''}`}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
+                    }}
+                  />
+                );
+              })}
+
+              <div key={currentFeatured.id} className={styles.featuredOverlay}>
+                {currentFeatured.category_name_en && (
                   <span className={styles.featuredCategory}>
-                    {t(bigFeatured.category_name_en, bigFeatured.category_name_ne)}
+                    {t(currentFeatured.category_name_en, currentFeatured.category_name_ne)}
                   </span>
                 )}
-                <h3 className={styles.featuredTitle}>{t(bigFeatured.title_en, bigFeatured.title_ne)}</h3>
+                <h3 className={styles.featuredTitle}>{t(currentFeatured.title_en, currentFeatured.title_ne)}</h3>
                 <div className={styles.featuredMeta}>
-                  {formatShortDate(bigFeatured.published_at)}
+                  {formatShortDate(currentFeatured.published_at)}
                 </div>
               </div>
+
+              {featuredNews.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className={`${styles.sliderArrow} ${styles.sliderArrowPrev}`}
+                    onClick={handlePrevSlide}
+                    aria-label="Previous featured story"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.sliderArrow} ${styles.sliderArrowNext}`}
+                    onClick={handleNextSlide}
+                    aria-label="Next featured story"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+
+                  <div className={styles.sliderDots} onClick={(e) => e.stopPropagation()}>
+                    {featuredNews.map((art, idx) => (
+                      <button
+                        key={art.id}
+                        type="button"
+                        onClick={() => setActiveSlide(idx)}
+                        aria-label={`Go to featured slide ${idx + 1}`}
+                        className={`${styles.sliderDot} ${idx === currentFeaturedIndex ? styles.sliderDotActive : ''}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
