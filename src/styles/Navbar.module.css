@@ -81,6 +81,11 @@
   transform: translateY(-1px);
 }
 
+.langToggle:active {
+  background-color: var(--primary-active);
+  transform: translateY(0);
+}
+
 .headerAdSlot {
   margin: 0.75rem auto;
 }
