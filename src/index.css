@@ -1,20 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Portfolio-Inspired Clean Light & Warm Orange Palette */
-  --primary: #f97316;
-  --primary-hover: #ea580c;
-  --primary-active: #c2410c;
-  --primary-soft: #fff7ed;
-  --primary-soft-hover: #ffedd5;
-  --primary-border-light: #fed7aa;
-  --primary-glow: rgba(249, 115, 22, 0.22);
-  --focus-glow: rgba(249, 115, 22, 0.14);
-  --primary-bg-light: rgba(249, 115, 22, 0.07);
-  --primary-bg-light-hover: rgba(249, 115, 22, 0.12);
+  /* Clean Light & Maroon Theme Palette */
+  --primary: #800020;
+  --primary-hover: #660019;
+  --primary-active: #4d0013;
+  --primary-soft: #fdf2f4;
+  --primary-soft-hover: #fce7eb;
+  --primary-border-light: #f3c2cb;
+  --primary-glow: rgba(128, 0, 32, 0.22);
+  --focus-glow: rgba(128, 0, 32, 0.14);
+  --primary-bg-light: rgba(128, 0, 32, 0.07);
+  --primary-bg-light-hover: rgba(128, 0, 32, 0.12);
 
-  --accent: #f97316;
-  --accent-hover: #ea580c;
+  --accent: #800020;
+  --accent-hover: #660019;
   --success: #16a34a;
 
   /* Clean White & Soft Slate Surfaces */
@@ -62,7 +62,7 @@ html {
 body {
   font-family: var(--font-body);
   background-color: var(--bg-body);
-  background-image: radial-gradient(circle at 88% 8%, rgba(249, 115, 22, 0.07) 0%, transparent 40%);
+  background-image: radial-gradient(circle at 88% 8%, rgba(128, 0, 32, 0.06) 0%, transparent 40%);
   background-attachment: fixed;
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
