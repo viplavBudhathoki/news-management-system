@@ -125,17 +125,34 @@
   aspect-ratio: 16/9;
   cursor: pointer;
   border: 1px solid var(--border-light);
+  background-color: #0f172a;
 }
 
-.featuredBigCard img {
+.featuredSlideImg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
-.featuredBigCard:hover img {
-  transform: scale(1.03);
+.featuredSlideImgActive {
+  opacity: 1;
+  animation: heroZoomIn 3.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes heroZoomIn {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.13);
+  }
 }
 
 .featuredOverlay {
@@ -143,12 +160,89 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  padding: 4rem 2rem 1.75rem 2rem;
-  background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.55) 60%, transparent 100%);
+  z-index: 2;
+  padding: 4.5rem 3.5rem 2.75rem 3.5rem;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.52) 58%, rgba(15, 23, 42, 0.14) 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  animation: featuredOverlayIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes featuredOverlayIn {
+  from {
+    opacity: 0.2;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sliderArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.sliderArrow:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.sliderArrowPrev {
+  left: 0.9rem;
+}
+
+.sliderArrowNext {
+  right: 0.9rem;
+}
+
+.sliderDots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.95rem;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sliderDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.sliderDot:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.sliderDotActive {
+  width: 24px;
+  background-color: var(--primary);
 }
 
 .featuredCategory {
@@ -175,7 +269,7 @@
 }
 
 .featuredBigCard:hover .featuredTitle {
-  color: #fed7aa;
+  color: #f9cbd3;
 }
 
 .featuredMeta {
@@ -378,7 +472,20 @@
   }
 
   .featuredOverlay {
-    padding: 2.5rem 1.25rem 1.25rem 1.25rem;
+    padding: 2.5rem 2.75rem 2.25rem 2.75rem;
+  }
+
+  .sliderArrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sliderArrowPrev {
+    left: 0.5rem;
+  }
+
+  .sliderArrowNext {
+    right: 0.5rem;
   }
 
   .featuredTitle {
